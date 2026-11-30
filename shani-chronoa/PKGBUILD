@@ -8,7 +8,7 @@ pkgname=(
     shani-chronoa-tui
 )
 pkgver=0.1.0
-pkgrel=82
+pkgrel=83
 pkgdesc="Chronoa - the Shanios voice and text assistant (local-first)"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-chronoa"
@@ -17,7 +17,7 @@ makedepends=('git')
 # The GTK split landed after 6020542: the engine, the GTK tree and the
 # terminal client now ship as three packages. Pin master so all three are
 # built from the same tree; a git+ source is its own integrity anchor.
-source=("git+https://github.com/shani8dev/shani-chronoa.git#commit=91c7bd08f8e7313f38f0fd54991b73ee2c70643e")
+source=("git+https://github.com/shani8dev/shani-chronoa.git#commit=ddbbe7449ff31346501d3173201ec8b7032528eb")
 sha256sums=('SKIP')
 
 # Three package() functions below; per-package arrays are set inside each one
@@ -306,6 +306,9 @@ package_shani-chronoa-engine() {
     replaces=('shani-chronoa' 'gnome-shell-extension-shani-circle-to-search')
 
     cd "$srcdir/$pkgbase"
+    install -d "$pkgdir/usr/share/shani-chronoa"
+    git rev-parse HEAD > "$pkgdir/usr/share/shani-chronoa/source-commit"
+    printf 'Chronoa source commit %s\n' "$(cat "$pkgdir/usr/share/shani-chronoa/source-commit")"
     # Engine, background mode, MCP, the device/phone helpers and Circle to Search.
     for f in \
         usr/bin/shani-chronoa-engine \
