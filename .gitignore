@@ -29,3 +29,5 @@ __pycache__/
 # ── Secrets ───────────────────────────────────────────────────────────────────
 .env
 */tests/out/
+.codegraph/
+graphify-out/
