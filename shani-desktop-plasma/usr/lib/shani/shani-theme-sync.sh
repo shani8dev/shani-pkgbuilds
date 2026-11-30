@@ -99,11 +99,8 @@ seed_accent
 
 # Normalize legacy aliases to canonical schemes
 case "$scheme" in
-  SaturnLight)
+  SaturnLight|SaturnTwilight)
     scheme="Saturn"
-    ;;
-  SaturnTwilight)
-    scheme="SaturnDark"
     ;;
 esac
 
@@ -112,6 +109,14 @@ case "$scheme" in
   Saturn)         kvantum_target=Saturn;          gtk_dark=false; gtk_icons=breeze;      gtk_theme=Breeze;      konsole_scheme=Saturn;     yakuake_skin=Saturn ;;
   *) exit 0 ;;
 esac
+
+# Older homes can have the scheme name without any palette groups. Use KDE's
+# palette applicator to fill those groups and notify running Qt Quick apps.
+# Leave saved palettes alone, including palettes customized in System Settings.
+if [ -z "$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal 2>/dev/null)" ] && \
+   command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+  plasma-apply-colorscheme --accent-color '#ff7f50' >/dev/null 2>&1 || true
+fi
 
 # --- Kvantum themes for Flatpak apps ---
 # Flatpak Qt apps use Kvantum (org.kde.KStyle.Kvantum + the first-login

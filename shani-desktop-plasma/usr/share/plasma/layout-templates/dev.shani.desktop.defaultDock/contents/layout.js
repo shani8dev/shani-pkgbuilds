@@ -9,7 +9,7 @@ const dock = new Panel
 // (opacity accepts "adaptive"|"opaque"|"translucent"; hiding enum same as panel)
 dock.alignment = "center"
 dock.floating = true
-dock.opacity = "adaptive"
+dock.opacity = "translucent"
 dock.height = Math.round(gridUnit * 3.8)
 dock.hiding = "dodgewindows"
 dock.lengthMode = "fit"

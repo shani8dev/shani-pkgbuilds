@@ -51,6 +51,8 @@ ACCENT = {
     "#a0b4f8": "#ff7f50",
 }
 
+OPAQUE_APPS = "QMPlay2,kaffeine,kmplayer,subtitlecomposer,kdenlive,vlc,avidemux,avidemux2_qt4,avidemux3_qt4,avidemux3_qt5,kamoso,QtCreator,VirtualBox,trojita,dragon,digikam,virtualboxvm"
+
 THEMES = {
     # name: (upstream file, overrides {section: {key: value}})
     "Saturn": (
@@ -79,7 +81,7 @@ THEMES = {
                 "menu_separator_height": "6",
                 "menu_shadow_depth": "5",
                 "no_inactiveness": "true",
-                "opaque": "QMPlay2,kaffeine,kmplayer,subtitlecomposer,kdenlive,vlc,avidemux,avidemux2_qt4,avidemux3_qt4,avidemux3_qt5,kamoso,QtCreator,VirtualBox,trojita,dragon,digikam,virtualboxvm",
+                "opaque": OPAQUE_APPS,
                 "progressbar_thickness": "8",
                 "scroll_min_extent": "60",
                 "scroll_width": "12",
@@ -104,7 +106,7 @@ THEMES = {
                 "lxqtmainmenu_iconsize": "22",
                 # solid view background: light-theme file text floated over the
                 # translucent window and read poorly (owner report 2026-11-18)
-                "transparent_dolphin_view": "false",
+                "transparent_dolphin_view": "true",
                 "transparent_pcmanfm_view": "true",
             },
             "GeneralColors": {
@@ -138,7 +140,7 @@ THEMES = {
                 "menu_separator_height": "6",
                 "menu_shadow_depth": "5",
                 "no_inactiveness": "true",
-                "opaque": "QMPlay2,kaffeine,kmplayer,subtitlecomposer,kdenlive,vlc,avidemux,avidemux2_qt4,avidemux3_qt4,avidemux3_qt5,kamoso,QtCreator,VirtualBox,trojita,dragon,digikam,virtualboxvm",
+                "opaque": OPAQUE_APPS,
                 "progressbar_thickness": "8",
                 "scroll_min_extent": "60",
                 "scroll_width": "12",
