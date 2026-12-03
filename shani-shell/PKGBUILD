@@ -149,7 +149,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=26287adebf015e50c1494085556a1d0be0090aac")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=265f3f0dd8aca9c2abbbd5746654261aab8259f5")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 
@@ -193,6 +193,9 @@ package() {
     # that makes the service ring on the shell's card and open its windows.
     install -Dm644 data/chrono-phone/50-shell.conf \
         "$pkgdir/usr/lib/chrono-services/phone.conf.d/50-shell.conf"
+    # every bridge imports `phone` from its own directory, as it did when the
+    # engines lived here: a link to chrono-services' package
+    ln -s ../chrono-services/phone "$pkgdir/usr/lib/$pkgname/phone"
     # "What's new" after an update: the notification's "See everything"
     install -Dm644 data/whats-new.md "$pkgdir/usr/share/shani/whats-new.md"
     # the file-chooser portal backend (bridge/portal.py): a Flatpak's Open/Save
