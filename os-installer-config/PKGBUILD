@@ -2,8 +2,8 @@
 
 pkgname=os-installer-config
 pkgver=0.0.1
-pkgrel=106
-_commit='dbfb0901e66210a5da34b3eaec3dd40bee84c308'
+pkgrel=107
+_commit='08732dcb3d0d2ef7dadebb874d33d082523669d9'
 pkgdesc="Default Shani OS configuration files for the os-installer"
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/os-installer-config"
 arch=('any')
