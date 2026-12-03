@@ -131,11 +131,11 @@ package_shani-chronoa-engine() {
         # Circle to Search lived in its own package until 2026-10-15; this
         # package ships it, including its GNOME Shell extension.
         'shani-chronoa-gtk: the GTK windows and the desktop app'
-        # _link.py picks a provider at runtime. Neither is required: with no
-        # provider the phone/watch/Bluetooth/landline/FM/NFC/IR skills report
-        # "engine unavailable" instead of crashing (source docs/PACKAGING-NOTES.md).
-        'shani-shell: phone, watch, Bluetooth, landline, FM, NFC and IR engines on niri'
-        'shani-link: the same engines on GNOME, Plasma and COSMIC editions'
+        # _link.py finds chrono-services' phone package at runtime. It is not
+        # required: without it the phone/watch/Bluetooth/landline/FM/NFC/IR
+        # skills report "engine unavailable" instead of crashing (source
+        # docs/PACKAGING-NOTES.md).
+        'chrono-services: the phone, watch, Bluetooth, landline, FM, NFC and IR engines'
         # The learning engine (learning.py) is standard library only by design -
         # "polars is optional and used for nothing but reading the log faster",
         # in its own words. Declared so that what it can use is visible; the
