@@ -1,12 +1,13 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-gnome
 pkgver=1.2
-pkgrel=29
+pkgrel=30
 pkgdesc="GNOME desktop environment for Shani OS"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-gnome"
 license=('GPL-3.0-only')
 depends=(
+	shani-branding
 	gdm
 	mutter
 	gpaste

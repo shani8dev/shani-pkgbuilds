@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-deploy
 pkgver=0.0.1
-pkgrel=112
+pkgrel=113
 # NOT a5867ac, which is the config-validation commit. At a5867ac the bundled
 # scripts/shani-deploy.sh.sha256 is STALE: it records fbc1614f... while
 # shani-deploy.sh itself hashes to 202695f8..., because re-signing runs in CI
@@ -26,11 +26,11 @@ pkgrel=112
 # follow-up commit "chore: update shani-deploy.sh checksum and signature".
 # A mid-cycle pin would ship a package whose bundled .sha256 describes the
 # *previous* script - wrong metadata, not a failed check. The pin below
-# carries the re-sign follow-up itself (21fafbc, for the pre-deploy /home
-# snapshot change in 109d81b), so script and .sha256/.asc always describe the
-# same script bytes: .sha256 records bb2a627d..., which is what
+# carries the re-sign follow-up itself (bc7b7fd, for the 99shanios module move
+# and quiet boot in 0eac336), so script and .sha256/.asc always describe the
+# same script bytes: .sha256 records 533bc313..., which is what
 # shani-deploy.sh hashes to at that commit.
-_commit='1b051d4e9bef3fcd6ca6c32591045db7db36ac21'
+_commit='bc7b7fd72c31e7eac30f57cf45178aacc1c1d964'
 pkgdesc="Safe transactional deployment system for Shani OS"
 url="https://github.com/shani8dev/shani-deploy"
 arch=('any')
@@ -78,6 +78,11 @@ package() {
   cp -r "$srcdir/$pkgname/systemd/system/"* "$pkgdir/usr/lib/systemd/system/"
   cp -r "$srcdir/$pkgname/systemd/user/"* "$pkgdir/usr/lib/systemd/user/"
 
+  # The 99shanios dracut module (boot-failure markers, the /etc overlay,
+  # in-initramfs recovery). It moved here from shani-install-media's image
+  # overlay; shani-dracut.conf pulls it in. Modes are kept as in the repo.
+  install -d "$pkgdir/usr/lib/dracut/modules.d"
+  cp -r --no-preserve=ownership "$srcdir/$pkgname/dracut/99shanios" "$pkgdir/usr/lib/dracut/modules.d/"
 
   # Install scripts with executable permissions, removing the .sh extension
   for script in "$srcdir/$pkgname/scripts/"*; do

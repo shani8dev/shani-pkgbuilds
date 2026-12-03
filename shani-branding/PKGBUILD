@@ -1,0 +1,23 @@
+# Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
+pkgname=shani-branding
+pkgver=1.0
+pkgrel=1
+pkgdesc="Shani OS brand art: the UKI firmware splash and the Saturn wallpapers"
+arch=('any')
+url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-branding"
+license=('GPL-3.0-only')
+# One source for art that several packages and the boot path show:
+# - usr/share/systemd/bootctl/splash-shani.bmp: drawn by systemd-stub
+#   (dracut's uefi_splash_image) and read by shani-splash as its Plymouth logo,
+#   so the firmware frame and the splash are the same picture;
+# - usr/share/backgrounds/shani/: the Saturn wallpapers (GNOME, COSMIC).
+# The fastfetch logo is shani-settings' (usr/share/shani/fastfetch/shani.txt).
+# Logos in /usr/share/pixmaps stay in `filesystem`, beside os-release's LOGO=.
+source=()
+md5sums=()
+
+package() {
+    cp -r --no-preserve=ownership "$startdir/usr" "$pkgdir/"
+    find "$pkgdir" -type d -exec chmod 755 {} +
+    find "$pkgdir" -type f -exec chmod 644 {} +
+}

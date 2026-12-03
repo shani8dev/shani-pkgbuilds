@@ -261,7 +261,8 @@ post_upgrade() {
 	# scheduler is scx_lavd (see /etc/scx_loader/config.toml).
 	command -v scx_loader >/dev/null 2>&1 && systemctl enable scx_loader.service 2>/dev/null || true
 	systemctl --global enable gamemoded
-	plymouth-set-default-theme bgrt
+	# The boot splash theme belongs to shani-splash; bgrt only without it.
+	[ -e /usr/share/plymouth/themes/shani-osk/shani-osk.plymouth ] || plymouth-set-default-theme bgrt
 	add_samba_group
 
 	# NUT: lay down the baseline config, then generate the monitor credential

@@ -1,0 +1,34 @@
+# Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
+
+pkgname=shani-splash
+pkgver=0.1.0
+pkgrel=1
+arch=('x86_64' 'aarch64')
+url="https://github.com/shani8dev/$pkgname"
+license=('GPL-3.0-only')
+pkgdesc="ShaniOS boot splash: Plymouth theme, LUKS on-screen keyboard and shutdown splash"
+
+_commit=ff8f1e3117889966f3d6ddae887c1531b9d3cbf3
+source=("git+https://github.com/shani8dev/$pkgname.git#commit=$_commit")
+# A git+ source pinned to a commit: makepkg ignores checksums for VCS sources,
+# so the pin is the integrity anchor (check-skip-checksums.sh accepts only this).
+sha256sums=('SKIP')
+
+depends=('plymouth' 'shani-branding' 'libxkbcommon' 'xkeyboard-config' 'dracut' 'inter-font' 'fontconfig')
+makedepends=('gcc' 'make' 'pkgconf' 'git')
+install="$pkgname.install"
+
+build() {
+  cd "$pkgname"
+  make
+}
+
+check() {
+  cd "$pkgname"
+  make check
+}
+
+package() {
+  cd "$pkgname"
+  make DESTDIR="$pkgdir" install
+}

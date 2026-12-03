@@ -3,13 +3,15 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=55
+pkgrel=56
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
 license=('GPL-3.0-only')
 depends=(
     'quickshell'
+    'chrono-services'    # the phone service (dev.shani.Phone) the Calls, Messages and Devices windows use
+    'jyotish-engine'     # the Kundali app's engine (/usr/lib/jyotish-engine), split out 2026-12-03
     'python'
     'python-gobject'
     'python-dbus'        # appmenu.py + appmenu-registrar.py (global menu over D-Bus)
@@ -147,7 +149,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=f246765b3913fbe4f9dc89e0695d9eb96e1702e5")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=26287adebf015e50c1494085556a1d0be0090aac")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 
@@ -186,12 +188,11 @@ package() {
     # run through pkexec under shani-desktop-niri's polkit rules.
     install -d "$pkgdir/usr/lib/$pkgname"
     install -m755 -t "$pkgdir/usr/lib/$pkgname" bridge/*.py
-    # the phone and devices backends (bridge/phone): calls on every line, texts,
-    # contacts, the watch, Android, FM, NFC, infrared and the screen on a phone -
-    # the shell's own Calls, Messages, Contacts, Health and Devices use them
-    cp -r bridge/phone "$pkgdir/usr/lib/$pkgname/phone"
-    find "$pkgdir/usr/lib/$pkgname/phone" -type d -exec chmod 755 {} +
-    find "$pkgdir/usr/lib/$pkgname/phone" -type f -exec chmod 644 {} +
+    # The phone and devices backends are chrono-services' (dev.shani.Phone, its
+    # own unit and activation file); the shell ships only the frontend config
+    # that makes the service ring on the shell's card and open its windows.
+    install -Dm644 data/chrono-phone/50-shell.conf \
+        "$pkgdir/usr/lib/chrono-services/phone.conf.d/50-shell.conf"
     # "What's new" after an update: the notification's "See everything"
     install -Dm644 data/whats-new.md "$pkgdir/usr/share/shani/whats-new.md"
     # the file-chooser portal backend (bridge/portal.py): a Flatpak's Open/Save
@@ -220,13 +221,7 @@ SH
     python3 bin/shani app --write-desktop "$pkgdir/usr/share/applications"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" \
-        data/systemd/shani-shell.service data/systemd/shani-chronoa-bridge.service \
-        data/systemd/shani-phone.service
-    # the phone service (calls, texts, the landline): started on the first
-    # call to dev.shani.Shell.Phone - without these the shell's calls reach nothing
-    install -Dm755 bin/shani-phone "$pkgdir/usr/bin/shani-phone"
-    install -Dm644 data/dbus/dev.shani.Shell.Phone.service \
-        "$pkgdir/usr/share/dbus-1/services/dev.shani.Shell.Phone.service"
+        data/systemd/shani-shell.service data/systemd/shani-chronoa-bridge.service
 
     # AppMenu registrar: own com.canonical.AppMenu.Registrar so Qt/LibreOffice
     # export their menus at startup; appmenu.py reads the registrations.

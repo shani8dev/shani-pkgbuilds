@@ -8,6 +8,9 @@
 #   ./make_pkg.sh --updpkgsums <pkg-dir> [...]         refresh checksums, then build
 #   ./make_pkg.sh --sums-only <pkg-dir> [...]          refresh checksums only (was updpkgsums.sh)
 #   ./make_pkg.sh --all                                every subdir containing a PKGBUILD
+#   ./make_pkg.sh --with-local=<dep-dir> <pkg-dir>     first install dep-dir's built
+#                                                      package (a dependency not in any
+#                                                      repo yet), then build
 #
 # Examples:
 #   ./make_pkg.sh shani-core
@@ -34,12 +37,14 @@ ALL=false
 SUMS_ONLY=false
 UPD=false
 PACKAGES=()
+LOCAL_DEPS=()
 
 for arg in "$@"; do
     case "$arg" in
         --all)          ALL=true ;;
         --sums-only)    SUMS_ONLY=true ;;
         --updpkgsums)   UPD=true ;;
+        --with-local=*) LOCAL_DEPS+=("${arg#*=}") ;;
         -*)             echo "Unknown option: $arg"; exit 1 ;;
         *)              PACKAGES+=("$arg") ;;
     esac
@@ -103,6 +108,16 @@ BUILT=()
 # systemd 262-1/stale-sysvcompat failure); one full -Syu pairs the repo
 # state and the build succeeds without touching anything else.
 SYNC_CMD="sudo pacman -Syu --noconfirm && "
+# --with-local: a dependency built here but not in any repo yet (a new
+# package's first build). Its newest built package is installed after the sync
+# and before makepkg resolves dependencies; a missing build is an error, not a
+# silent fall-through to the repos.
+for dep in "${LOCAL_DEPS[@]}"; do
+    dep="${dep%/}"
+    f=$(ls -t "${SCRIPT_DIR}/${dep}"/"$(basename "$dep")"-[0-9]*.pkg.tar.zst 2>/dev/null | head -1 || true)
+    [ -n "$f" ] || { echo "Error: --with-local=${dep}: no built package in ${dep}/ (build it first)"; exit 1; }
+    SYNC_CMD+="sudo pacman -U --noconfirm \${WORK}/$(printf '%q' "$dep")/$(printf '%q' "$(basename "$f")") && "
+done
 
 for pkg in "${PACKAGES[@]}"; do
     pkg_name="$(basename "${pkg%/}")"

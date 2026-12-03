@@ -1,0 +1,61 @@
+# Maintainer: Shrinivas Kumbhar <shrinivasvkumbhar@gmail.com>
+# chrono-services: desktop services with no UI of their own. The phone domain:
+# one user service (chrono-phone, dev.shani.Phone) owns the landline and SIP
+# accounts, the phone over Bluetooth and KDE Connect, a voice modem, watches,
+# FM, NFC and infrared. Chrono Shell, Shani Link's window and Chronoa are its
+# clients; each UI package ships a frontend config into phone.conf.d.
+pkgname=chrono-services
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Desktop services: the phone line, the paired phone and the watch as one user service"
+arch=('any')
+url="https://github.com/shani8dev/chrono-services"
+license=('GPL-3.0-only')
+depends=(
+    'python'
+    'python-gobject'
+    'glib2'
+    'pipewire'          # pw-cat: the landline's audio
+    'wireplumber'       # wpctl: mute, volume, the call's audio route
+    'bluez'
+    'bluez-utils'       # bluetoothctl: pairing, the watch, GATT
+)
+optdepends=(
+    'qrencode: the QR code that pairs an Android phone over Wi-Fi (adb)'
+    'modemmanager: calls through a mobile modem built into the laptop'
+    'ffmpeg: the landline video call, and the watch camera button'
+    'android-tools: an Android phone over adb (pairing, screen)'
+    'scrcpy: an Android phone screen in a window'
+    'rtl-sdr: FM radio with an RTL-SDR dongle'
+    'libnfc: reading and writing NFC tags'
+    'v4l-utils: sending and receiving infrared (ir-ctl)'
+    'kdeconnect: the phone link through KDE Connect (built in otherwise)'
+    'bluez-obex: receiving files a phone shares over Bluetooth'
+    'gst-plugins-good: showing this screen on the phone (with gst-plugins-bad)'
+    'libpulse: Bluetooth calls - routing the call audio (pactl)'
+    'gjs: ring or ping a phone paired through GSConnect'
+)
+makedepends=('git' 'make')
+checkdepends=('python-pytest' 'dbus')
+install=chrono-services.install
+_commit=3f7a0115353fa3fd1e866fae6070b223ad7c9e97
+source=("git+https://github.com/shani8dev/$pkgname.git#commit=$_commit")
+# git+ pinned to a commit: makepkg ignores checksums for VCS sources
+sha256sums=('SKIP')
+
+check() {
+    cd "$srcdir/$pkgname"
+    make check
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+    make DESTDIR="$pkgdir" install
+    # the phone's microphone is a virtual ALSA loopback card: snd-aloop is in the
+    # kernel (no DKMS), and a high index keeps it from taking over the default
+    # card. The service finds whichever index is loaded.
+    install -dm755 "$pkgdir/usr/lib/modules-load.d" "$pkgdir/usr/lib/modprobe.d"
+    printf 'snd-aloop\n' > "$pkgdir/usr/lib/modules-load.d/snd-aloop.conf"
+    printf 'options snd-aloop index=7\n' > "$pkgdir/usr/lib/modprobe.d/snd-aloop.conf"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

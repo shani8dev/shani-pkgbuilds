@@ -1,47 +1,29 @@
 # Maintainer: Shrinivas Kumbhar <shrinivasvkumbhar@gmail.com>
-# shani-link: the computer's phone line, phone and watch - device plumbing that
-# was inside Shani Chronoa (the JioFiber landline, the phone link, the phone over
-# Bluetooth, MoYoung watches, Bluetooth roles, pairing and receiving files,
-# Android over adb, FM radio, NFC, infrared), as a desktop-neutral user service
-# on the session bus (dev.shani.Link) and a library. Chronoa's skills and the
-# shani-shell call card use it; it runs with every window closed. The app,
-# Shani Link (shani-link-app), is the same plumbing for a person: Phone, Watch,
-# Devices, Radio, NFC, Remote and the Background switches.
+# shani-link: Shani Link's window (shani-link-app) for GNOME, Plasma and COSMIC:
+# Phone, Watch, Devices, Radio, NFC, Remote and the Background switches. The
+# engines and the service behind it are chrono-services' (dev.shani.Phone);
+# shani_link.<engine> is an alias of chrono-services' phone.<engine>. This
+# package ships the "desktop" frontend config: a ringing call is a notification
+# and "Call back" opens this window.
 pkgname=shani-link
 pkgver=0.1.0
-pkgrel=12
+pkgrel=13
 pkgdesc="Shani Link - the phone line, phone and watch for ShaniOS desktops"
 arch=('any')
 url="https://github.com/shani8dev/shani-link"
 license=('GPL-3.0-only')
 depends=(
+    'chrono-services'   # the engines and the phone service (dev.shani.Phone)
     'python'
     'python-gobject'
-    'glib2'
-    'pipewire'          # pw-cat: the landline's audio
-    'wireplumber'       # wpctl: mute, volume, the call's audio route
-    'bluez'
-    'bluez-utils'       # bluetoothctl: pairing, the watch, GATT
-    'gtk4'              # the app (shani-link-app)
+    'gtk4'
     'libadwaita'
 )
 optdepends=(
     'qrencode: share a contact as a QR code'
-    'modemmanager: calls through a mobile modem built into the laptop'
-    'ffmpeg: the landline video call, and the watch camera button'
-    'android-tools: an Android phone over adb (pairing, screen)'
-    'scrcpy: an Android phone screen in a window'
-    'rtl-sdr: FM radio with an RTL-SDR dongle'
-    'libnfc: reading and writing NFC tags'
-    'v4l-utils: sending and receiving infrared (ir-ctl)'
-    'kdeconnect: the phone link through KDE Connect (built in otherwise)'
-    'bluez-obex: receiving files a phone shares over Bluetooth'
-    'gst-plugins-good: showing this screen on the phone (with gst-plugins-bad)'
-    'libpulse: Bluetooth calls - routing the call audio (pactl)'
-    'gjs: ring or ping a phone paired through GSConnect'
 )
 install=shani-link.install
-source=("git+https://github.com/shani8dev/shani-link.git#commit=71027fe448600f75cfe25ceb8d2077a31f6e8304")
+source=("git+https://github.com/shani8dev/shani-link.git#commit=05d23e67c3701a8d29efb027621e718e86c0e1a8")
 # git+ pinned to a commit: makepkg ignores checksums for VCS sources
 sha256sums=('SKIP')
 
@@ -50,20 +32,14 @@ package() {
     install -dm755 "$pkgdir/usr/lib/shani-link"
     cp -r shani_link "$pkgdir/usr/lib/shani-link/"
     find "$pkgdir/usr/lib/shani-link" -name __pycache__ -prune -exec rm -rf {} +
-    install -Dm755 bin/shani-link "$pkgdir/usr/bin/shani-link"
     install -Dm755 bin/shani-link-app "$pkgdir/usr/bin/shani-link-app"
     install -Dm644 data/applications/dev.shani.Link.App.desktop \
         "$pkgdir/usr/share/applications/dev.shani.Link.App.desktop"
     # tel: links anywhere open the dial pad, filled in (never dialled by the link)
     install -Dm644 data/applications/dev.shani.Link.Dial.desktop \
         "$pkgdir/usr/share/applications/dev.shani.Link.Dial.desktop"
-    install -Dm644 data/systemd/shani-link.service "$pkgdir/usr/lib/systemd/user/shani-link.service"
-    # the phone's microphone is a virtual ALSA loopback card: snd-aloop is in the
-    # kernel (no DKMS), and a high index keeps it from taking over the default
-    # card. The link finds whichever index is loaded.
-    install -dm755 "$pkgdir/usr/lib/modules-load.d" "$pkgdir/usr/lib/modprobe.d"
-    printf 'snd-aloop\n' > "$pkgdir/usr/lib/modules-load.d/snd-aloop.conf"
-    printf 'options snd-aloop index=7\n' > "$pkgdir/usr/lib/modprobe.d/snd-aloop.conf"
-    install -Dm644 data/dbus/dev.shani.Link.service "$pkgdir/usr/share/dbus-1/services/dev.shani.Link.service"
+    # the desktop frontend for chrono-services' phone service
+    install -Dm644 data/chrono-phone/40-link.conf \
+        "$pkgdir/usr/lib/chrono-services/phone.conf.d/40-link.conf"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
