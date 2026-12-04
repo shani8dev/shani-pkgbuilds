@@ -11,9 +11,12 @@ language as the shell:
 - 12 px rounded corners on all four sides (a slim 6 px frame round the
   client carries the bottom ones), a 1 px hairline edge;
 - a soft drop shadow in the 24 px padding (the frame's outer ring);
-- title bar in the colour scheme's Header colours (.ColorScheme-Header*),
-  so it merges with app toolbars like Breeze, light or dark automatically,
-  slightly translucent with a mask-* frame so KWin blurs behind it;
+- title bar in the theme's Window colour (PALETTE, the colour scheme's
+  Window background) at the opacity Kvantum gives window bodies
+  (reduce_window_opacity in build-kvantum.py), with a mask-* frame so KWin
+  blurs behind it: title bar, frame and body read as one frosted sheet. At
+  0.94 over a 0.60 body the bar was a solid strip on a see-through window.
+  check-package.py keeps the three opacities (here, Kvantum, Konsole) equal;
 - every KWin button: close / minimize / maximize as calm traffic lights in
   the SHANI logo's red and amber plus mint (glyphs appear on hover), and
   on-all-desktops / keep-above / keep-below / shade / help as quiet glyph
@@ -28,6 +31,7 @@ Saturn (light) and Saturn-Dark.
 from __future__ import annotations
 
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "usr/share/aurorae/themes")
@@ -40,6 +44,22 @@ F = 6           # frame round the client (sides, bottom): carries the rounded bo
 
 CLOSE, MINIMIZE, MAXIMIZE = "#ef4136", "#fbb040", "#7dd6aa"   # logo red, logo amber, mint
 CORAL = "#ff7f50"
+# Per theme: the Window background (title bar = window body), the title and
+# glyph colour, and the window opacity shared with Kvantum's
+# reduce_window_opacity (100 - alpha*100) and Konsole's Opacity - change them
+# together. Light is more opaque: cream at 80% over a dark wallpaper (the
+# Twilight one) turned murky grey and washed out secondary text.
+#
+# Colours are literal, NOT .ColorScheme-* classes: Aurorae v2 recolours those
+# from the Plasma style's colours, not the apps' colour scheme. Saturn-
+# Twilight pairs light apps with the dark Saturn-Dark Plasma style, so the
+# light decoration came out dark (and its glyphs light-on-light). Each theme
+# is for one brightness anyway.
+# (the title/glyph colour is the theme's active text colour in THEMES)
+PALETTE = {
+    "Saturn": {"bg": "#f2eee9", "alpha": 0.90},
+    "Saturn-Dark": {"bg": "#252434", "alpha": 0.80},
+}
 
 THEMES = {
     # name: (display name, shadow alpha active/inactive, hairline, text active/inactive)
@@ -48,7 +68,7 @@ THEMES = {
 }
 
 STYLE = ('<style type="text/css" id="current-color-scheme">'
-         '.ColorScheme-HeaderBackground{color:#2d2c3b;}'
+         '.ColorScheme-HeaderBackground{color:#252434;}'
          '.ColorScheme-HeaderText{color:#dedee1;}'
          '</style>')
 
@@ -155,10 +175,10 @@ def frame(sheet: Sheet, prefix: str, shadow: float, hairline: tuple[str, float],
     piece("center", K, K, f'<rect width="{K}" height="{K}" {fill}/>')
 
 
-def decoration(shadow: tuple[float, float], hairline: tuple[str, float]) -> str:
+def decoration(shadow: tuple[float, float], hairline: tuple[str, float], alpha: float) -> str:
     sheet = Sheet()
-    frame(sheet, "decoration", shadow[0], hairline, 0.94)
-    frame(sheet, "decoration-inactive", shadow[1], hairline, 0.94)
+    frame(sheet, "decoration", shadow[0], hairline, alpha)
+    frame(sheet, "decoration-inactive", shadow[1], hairline, alpha)
     frame(sheet, "mask", 0, hairline, 1, mask=True)
     return sheet.render()
 
@@ -267,17 +287,30 @@ PaddingBottom={P}
 """
 
 
+def literal_colours(text: str, pal: dict) -> str:
+    """Pin the scheme classes to this theme's colours (see PALETTE)."""
+    text = text.replace(STYLE + "\n", "")
+    text = re.sub(r'(fill|stroke)="currentColor" class="ColorScheme-HeaderBackground"',
+                  lambda m: f'{m.group(1)}="{pal["bg"]}"', text)
+    text = re.sub(r'(fill|stroke)="currentColor" class="ColorScheme-HeaderText"',
+                  lambda m: f'{m.group(1)}="{pal["text"]}"', text)
+    assert "ColorScheme-" not in text and "currentColor" not in text, "unpinned colour left"
+    return text
+
+
 def main() -> int:
     for name, (display, shadow, hairline, texts) in THEMES.items():
         d = os.path.join(OUT, name)
         os.makedirs(d, exist_ok=True)
-        files = {"decoration.svg": decoration(shadow, hairline), f"{name}rc": rc(texts)}
+        pal = dict(PALETTE[name], text="#%02x%02x%02x" % tuple(int(v) for v in texts[0].split(",")))
+        files = {"decoration.svg": decoration(shadow, hairline, pal["alpha"]), f"{name}rc": rc(texts)}
         for b in GLYPH:
             files[f"{b}.svg"] = button(b)
+        files = {fn: literal_colours(t, pal) for fn, t in files.items()}
         files["metadata.desktop"] = (
             "[Desktop Entry]\n"
             f"Name={display}\n"
-            "Comment=Saturn window decoration: rounded, shadowed, follows the colour scheme\n"
+            "Comment=Saturn window decoration: rounded, shadowed, frosted like the Saturn windows\n"
             f"X-KDE-PluginInfo-Name={name}\n"
             "X-KDE-PluginInfo-Author=Shani OS\n"
             "X-KDE-PluginInfo-Email=shrinivas.v.kumbhar@gmail.com\n"

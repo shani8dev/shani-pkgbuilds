@@ -4636,7 +4636,7 @@
      style="opacity:0.35;fill:#4b4b58;fill-opacity:1;fill-rule:evenodd;paint-order:normal" />
   <path
      d="m 129.7369,721.08119 h 48 v 48.00004 h -48 z"
-     id="tooltip-normal" style="opacity:0.85;fill:#302f3e;fill-opacity:0.85;fill-rule:evenodd;stroke:none;stroke-width:1" />
+     id="tooltip-normal" style="opacity:0.85;fill:#302f3e;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
   <g
      transform="translate(7.4798945,17.328239)"
      id="tooltip-normal-left"
@@ -5050,7 +5050,7 @@
      x="0" />
   <path
      d="m 156,515.99998 h 48 v 48.00004 h -48 z"
-     id="menu-normal" style="opacity:0.75;fill:#302f3e;fill-opacity:0.75;fill-rule:evenodd;stroke:none" />
+     id="menu-normal" style="opacity:0.75;fill:#302f3e;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <g
      transform="matrix(1.499999,0,0,1,-27.38538,-187.75301)"
      id="menu-normal-left" style="opacity:0.75">

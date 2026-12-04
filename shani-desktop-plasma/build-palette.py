@@ -34,9 +34,11 @@ PALETTE_END = "# END SATURN PALETTE"
 def seed_first_login_palette() -> None:
     # KDE's colour KCM writes the actual palette groups to kdeglobals.
     # ColorScheme=SaturnDark alone leaves Kirigami on the fallback palette.
+    # [WM] too: the title-bar colours, which kde-gtk-config also gives GTK's
+    # own title bars - without it a first login got stock Breeze ones.
     scheme = (Path(SHARE) / "color-schemes/SaturnDark.colors").read_text()
     groups = re.findall(
-        r"^\[(?:Colors|ColorEffects):[^\n]+\n(?:(?!\[)[^\n]*\n)*",
+        r"^\[(?:(?:Colors|ColorEffects):[^\n]+|WM\])\n(?:(?!\[)[^\n]*\n)*",
         scheme + "\n", flags=re.MULTILINE,
     )
     config = SKEL.read_text().split(PALETTE_START, 1)[0].rstrip()

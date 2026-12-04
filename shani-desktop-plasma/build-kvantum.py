@@ -64,8 +64,8 @@ THEMES = {
                 "author": "Shani OS",
                 "comment": "Saturn - the Shani OS light Kvantum theme",
                 # --- translucency: from Utterly-Round Transparent template ---
-                "reduce_window_opacity": "40",
-                "reduce_menu_opacity": "40",
+                "reduce_window_opacity": "10",
+                "reduce_menu_opacity": "10",
                 "menu_blur_radius": "14",
                 "tooltip_blur_radius": "14",
                 # --- general layout: from Utterly-Round Transparent template ---
@@ -100,6 +100,10 @@ THEMES = {
                 "tree_branch_line": "false",
                 "vertical_spin_indicators": "true",
             },
+            # The toolbar draws nothing of its own: the window's frosted body
+            # shows through, so title bar, toolbar and body are one surface
+            # (its own art made a lighter strip under the title bar).
+            "Toolbar": {"interior": "false", "frame": "false"},
             "Hacks": {
                 "centered_forms": "true",
                 "disabled_icon_opacity": "70",
@@ -123,8 +127,8 @@ THEMES = {
                 "author": "Shani OS",
                 "comment": "Saturn Dark - the Shani OS dark Kvantum theme",
                 # --- translucency: from Utterly-Round Transparent template ---
-                "reduce_window_opacity": "40",
-                "reduce_menu_opacity": "40",
+                "reduce_window_opacity": "20",
+                "reduce_menu_opacity": "20",
                 "menu_blur_radius": "14",
                 "tooltip_blur_radius": "14",
                 # --- general layout: from Utterly-Round Transparent template ---
@@ -159,6 +163,10 @@ THEMES = {
                 "tree_branch_line": "false",
                 "vertical_spin_indicators": "true",
             },
+            # The toolbar draws nothing of its own: the window's frosted body
+            # shows through, so title bar, toolbar and body are one surface
+            # (its own art made a lighter strip under the title bar).
+            "Toolbar": {"interior": "false", "frame": "false"},
             "Hacks": {
                 "centered_forms": "true",
                 "disabled_icon_opacity": "70",

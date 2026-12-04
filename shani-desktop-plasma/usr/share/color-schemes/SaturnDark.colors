@@ -47,8 +47,8 @@ ForegroundPositive = 125,214,170
 ForegroundVisited = 180,161,239
 
 [Colors:Header]
-BackgroundAlternate = 48,47,62
-BackgroundNormal = 41,40,56
+BackgroundAlternate = 45,44,59
+BackgroundNormal = 37,36,52
 DecorationFocus = 255,127,80
 DecorationHover = 255,110,60
 ForegroundActive = 255,197,175
@@ -62,7 +62,7 @@ ForegroundVisited = 180,161,239
 
 [Colors:Header][Inactive]
 BackgroundAlternate = 45,44,59
-BackgroundNormal = 39,38,54
+BackgroundNormal = 37,36,52
 DecorationFocus = 188,108,78
 DecorationHover = 176,98,68
 ForegroundActive = 255,197,175
@@ -142,6 +142,6 @@ contrast = 4
 activeBackground = 37,36,52
 activeBlend = 37,36,52
 activeForeground = 255,127,80
-inactiveBackground = 47,46,61
-inactiveBlend = 47,46,61
+inactiveBackground = 37,36,52
+inactiveBlend = 37,36,52
 inactiveForeground = 168,167,174

@@ -140,12 +140,13 @@ def check_konsole(root: str) -> int:
         for i in range(8):
             normal, intense = col(f"Color{i}"), col(f"Color{i}Intense")
             # the slot that mirrors the background (black on dark, white on
-            # light) is used for bars/panels: its normal colour need only be
-            # distinguishable (1.2:1); its intense ("bright black" = dim text)
-            # must reach 3:1. Every other colour is text: 4.5:1.
+            # light) stays the faintest colour but is still text: programs
+            # print in "white" (prompts, ls, compilers), and at the old 1.2:1
+            # floor light Saturn's white was 1.37:1 - invisible, light on
+            # light. Normal 3:1, intense 4.5:1; every other colour 4.5:1.
             bgslot = (dark and i == 0) or (not dark and i == 7)
             for label, c in (("", normal), ("Intense", intense)):
-                need = (1.2 if label == "" else AA_UI) if bgslot else AA_TEXT
+                need = (AA_UI if label == "" else AA_TEXT) if bgslot else AA_TEXT
                 r = contrast_ratio(c, bg)
                 if r < need:
                     bad.append(f"Color{i}{label} {r:.2f} < {need}")

@@ -15,6 +15,7 @@
 #include <wayland-client.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -56,7 +57,7 @@ static const struct wl_registry_listener reg_listener = {global_add, global_remo
 static wl_fixed_t fx(double d) { return (wl_fixed_t)(d * 256); }
 
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: fakeinput click X Y | move X Y | key <keysym-hex>\n"); return 2; }
+    if (argc < 2) { fprintf(stderr, "usage: fakeinput click X Y | rclick X Y | move X Y | key <keysym-hex>\n"); return 2; }
     struct wl_display *d = wl_display_connect(NULL);
     if (!d) { fprintf(stderr, "fakeinput: no WAYLAND_DISPLAY\n"); return 1; }
     struct wl_registry *reg = wl_display_get_registry(d);
@@ -66,11 +67,21 @@ int main(int argc, char **argv) {
     /* authenticate (request 0): kwin grants this to the container's root */
     wl_proxy_marshal(fake, OP_AUTHENTICATE, "shani-plasma-session-test", "theme harness input injection");
 
-    if (strcmp(argv[1], "click") == 0 && argc == 4) {
-        wl_fixed_t x = fx(atof(argv[2])), y = fx(atof(argv[3]));
-        wl_proxy_marshal(fake, OP_POINTER_MOTION_ABSOLUTE, x, y);
-        wl_proxy_marshal(fake, OP_BUTTON, (uint32_t)0x110, (uint32_t)1);
-        wl_proxy_marshal(fake, OP_BUTTON, (uint32_t)0x110, (uint32_t)0);
+    if ((strcmp(argv[1], "click") == 0 || strcmp(argv[1], "rclick") == 0) && argc == 4) {
+        /* Move, let KWin hand the surface under it pointer focus, then press.
+         * Sent in one burst, the press reached whatever had focus before the
+         * move: no right-click menu ever opened and the panel clock only
+         * showed its hover tooltip. BTN_RIGHT (0x111) opens context menus. */
+        uint32_t btn = argv[1][0] == 'r' ? 0x111 : 0x110;
+        wl_proxy_marshal(fake, OP_POINTER_MOTION_ABSOLUTE, fx(atof(argv[2])), fx(atof(argv[3])));
+        wl_display_flush(d);
+        wl_display_roundtrip(d);
+        usleep(250000);
+        wl_proxy_marshal(fake, OP_BUTTON, btn, (uint32_t)1);
+        wl_display_flush(d);
+        wl_display_roundtrip(d);
+        usleep(80000);
+        wl_proxy_marshal(fake, OP_BUTTON, btn, (uint32_t)0);
     } else if (strcmp(argv[1], "move") == 0 && argc == 4) {
         wl_proxy_marshal(fake, OP_POINTER_MOTION_ABSOLUTE, fx(atof(argv[2])), fx(atof(argv[3])));
     } else if (strcmp(argv[1], "key") == 0 && argc == 3) {

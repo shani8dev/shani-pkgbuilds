@@ -8,13 +8,13 @@ Color=45,44,59
 Color=53,52,67
 
 [Color0]
-Color=69,68,86
+Color=115,114,128
 
 [Color0Faint]
 Color=45,44,59
 
 [Color0Intense]
-Color=138,137,156
+Color=141,140,158
 
 [Color1]
 Color=255,143,143
@@ -90,6 +90,6 @@ Color=255,255,255
 
 [General]
 Description=Saturn Dark
-Opacity=0.9
+Opacity=0.8
 Wallpaper=
 Blur=true

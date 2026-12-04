@@ -184,6 +184,49 @@ for ver in gtk-3.0 gtk-4.0; do
   fi
 done
 
+# --- GSettings: what GTK actually reads on Wayland ---
+# On Wayland GTK takes its theme, icons and light/dark preference from the
+# settings portal, which answers from GSettings (org.gnome.desktop.interface),
+# not from settings.ini. Left at the defaults it says Adwaita, and every GTK
+# app - Flatpaks included - drew stock Adwaita grey and blue under every
+# Saturn look (seen in the theme harness: gtk-theme='Adwaita',
+# color-scheme='prefer-dark' even under the light look). Keep it in step with
+# the look; where kde-gtk-config already wrote the same values, nothing changes.
+if command -v gsettings >/dev/null 2>&1; then
+  gs_set() {
+    [ "$(gsettings get org.gnome.desktop.interface "$1" 2>/dev/null)" = "'$2'" ] ||
+      gsettings set org.gnome.desktop.interface "$1" "$2" 2>/dev/null || true
+  }
+  # Mirror what settings.ini now says rather than forcing Breeze: the loop
+  # above leaves a GTK theme the user picked alone, and so must this.
+  ini_theme=$(kreadconfig6 --file gtk-3.0/settings.ini --group Settings --key gtk-theme-name 2>/dev/null)
+  ini_icons=$(kreadconfig6 --file gtk-3.0/settings.ini --group Settings --key gtk-icon-theme-name 2>/dev/null)
+  gs_set gtk-theme "${ini_theme:-$gtk_theme}"
+  gs_set icon-theme "${ini_icons:-$gtk_icons}"
+  if [ "$gtk_dark" = true ]; then gs_set color-scheme prefer-dark; else gs_set color-scheme prefer-light; fi
+  cursor=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme 2>/dev/null)
+  [ -n "$cursor" ] && gs_set cursor-theme "$cursor"
+  # libadwaita/GTK 4 apps draw their own title bar and take its buttons from
+  # org.gnome.desktop.wm.preferences button-layout (default 'appmenu:close':
+  # close alone, on the right), while KWin puts close/minimize/maximize on the
+  # left (ButtonsOnLeft=XIA). Derive it from KWin's own buttons so they agree.
+  kwin_buttons() {
+    local out="" c
+    for c in $(printf '%s' "$1" | fold -w1); do
+      case $c in X) out="$out,close" ;; I) out="$out,minimize" ;; A) out="$out,maximize" ;; M) out="$out,appmenu" ;; esac
+    done
+    printf '%s' "${out#,}"
+  }
+  # KWin's own defaults when kwinrc does not set them (MS / HIAX)
+  left=$(kwin_buttons "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft --default MS 2>/dev/null)")
+  right=$(kwin_buttons "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight --default HIAX 2>/dev/null)")
+  if [ -n "$left$right" ]; then
+    layout="$left:$right"
+    [ "$(gsettings get org.gnome.desktop.wm.preferences button-layout 2>/dev/null)" = "'$layout'" ] ||
+      gsettings set org.gnome.desktop.wm.preferences button-layout "$layout" 2>/dev/null || true
+  fi
+fi
+
 # --- Konsole/Yakuake default profile ---
 profile="$HOME/.local/share/konsole/shani.profile"
 if [ -f "$profile" ]; then

@@ -134,6 +134,8 @@ Both directories are created automatically on first run.
 
 PKGBUILDs and accompanying files live at the repository root, each in their own directory (e.g., `shani-core/`, `shani-tools/`, `filesystem/`). Each directory contains a `PKGBUILD` and any associated patches or install scripts.
 
+Some packages carry their own README with screenshots, e.g. [shani-desktop-plasma](shani-desktop-plasma/README.md) (the Saturn looks for KDE Plasma).
+
 ---
 
 ## Where services actually get enabled
