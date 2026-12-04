@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=56
+pkgrel=57
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -78,6 +78,7 @@ optdepends=(
     'speech-dispatcher: read aloud (select to speak); espeak-ng is used without it'
     'espeak-ng: read aloud when speech-dispatcher is not installed'
     'gnome-network-displays: the cast tile, if the Flatpak org.gnome.NetworkDisplays is not installed'
+    'rygel: share your Videos, Music and Pictures with TVs (Settings › Sharing)'
     'wlsunset: the night light tile'
     'iio-sensor-proxy: the auto-rotate tile (only shown with an accelerometer)'
     'cliphist: clipboard history (launcher "c", the clipboard tile)'
@@ -149,7 +150,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=265f3f0dd8aca9c2abbbd5746654261aab8259f5")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=e35f04182d85526afdc65a4ecead8198de016003")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 
