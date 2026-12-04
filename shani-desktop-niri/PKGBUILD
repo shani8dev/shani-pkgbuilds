@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-niri
 pkgver=1.0
-pkgrel=28
+pkgrel=29
 pkgdesc="Shani OS AI desktop: niri + shani-shell (Chronoa Island, sidebar, dock, Lens) with a Quickshell greeter"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-niri"
@@ -88,7 +88,6 @@ depends=(
 	adw-gtk-theme
 	papirus-icon-theme
 	ttf-jetbrains-mono
-	inter-font
 	# the camera: libcamera's cam/qcam for stills and the viewfinder, PipeWire
 	# (its libcamera plugin + GStreamer's pipewiresrc) for video
 	libcamera-tools
@@ -109,15 +108,13 @@ depends=(
 	# 12 packs here would make every user pay for languages they never pick -
 	# and the wizard would download its own copy anyway.
 	zbar
-	udisks2
 	unicode-emoji
-	noto-fonts-emoji            # emoji in colour: the launcher and the keyboard's emoji panel
 	wl-mirror
-	# launcher: fast file and content search, PDF previews
-	poppler
 	# annotate a screenshot from its notification
 	satty
 	# (the screen reader, orca, comes with shani-accessibility, as on every profile)
+	# Not listed: what a package here already declares on purpose - inter-font and
+	# poppler (shani-shell), noto-fonts-emoji (shani-fonts), udisks2 (gvfs).
 )
 install="$pkgname.install"
 source=()

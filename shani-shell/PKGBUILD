@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=57
+pkgrel=58
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -50,7 +50,8 @@ depends=(
     'python-pymupdf'
     # the Disks app formats, encrypts and writes devices (wipefs, cryptsetup,
     # dd, sync); coreutils and util-linux are in base but named so the
-    # dependency check sees them; poppler's pdfseparate splits a PDF
+    # dependency check sees them; poppler's pdfseparate splits a PDF (and its
+    # pdftoppm draws the launcher's PDF previews)
     'cryptsetup'
     'poppler'
     # Disks' read-only fsck -n / badblocks -n scans and e2label relabel
@@ -114,7 +115,6 @@ optdepends=(
     'fd: faster file search in the launcher'
     'ripgrep: faster search inside files (without localsearch)'
     'localsearch: search inside files through the desktop index'
-    'poppler: PDF previews in the launcher (pdftoppm)'
     'kdeconnect: the phone tile (battery, ring, send files and clipboard)'
     'satty: annotate a screenshot from its notification'
     'shani-backup: the backup tile (schedule, back up now)'
