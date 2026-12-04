@@ -619,6 +619,35 @@ rather than writing in a generic format.
   `RESEARCH-FINDINGS.md` predates all of this; its §1 table, §6.8 (Id) and §9
   items are stale.
 
+- **shani-desktop-plasma: one frosted surface per window, menus, Twilight, GTK - FIXED (2026-12-04),
+  all seen in real kwin_wayland + plasmashell 6.8.3 renders (tests/plasma-session.sh, 66/66 PASS
+  over Saturn-Dark, Saturn, Saturn-Twilight).**
+  (1) Title bar 94% Header colour over a 60% Window-colour body, Dolphin's toolbar its own art,
+  Konsole 90%: three tones per window. Now one colour and one opacity - 0.80 dark, 0.90 light
+  (cream at 0.80 over the dark Twilight wallpaper went murky grey) - across the Aurorae frame
+  (`build-aurorae.py` PALETTE), Kvantum `reduce_window_opacity`/`reduce_menu_opacity`, Konsole
+  `Opacity`; schemes' Header and [WM] backgrounds = Window; Kvantum `[Toolbar]` draws nothing.
+  (2) Menus/tooltips: Kvantum `menu-normal`/`tooltip-normal` centres had an extra fill-opacity
+  (0.56 inside a 0.75 rim): a solid ring round a see-through menu. Centre = rim now.
+  (3) **Aurorae v2 recolours `.ColorScheme-*` classes from the Plasma style, not the apps'
+  scheme**, so Saturn-Twilight (dark Plasma style, light apps) got a dark title bar on light
+  windows. The decorations use literal colours now (one theme per brightness anyway).
+  (4) GTK on Wayland reads theme/color-scheme/icons from GSettings via the portal, not
+  settings.ini: `shani-theme-sync.sh` mirrors settings.ini (so a user's GTK theme survives) and
+  derives libadwaita's `button-layout` from KWin's ButtonsOnLeft/Right (GTK put them right).
+  (5) Skel: kdeglobals lacked [WM] (`build-palette.py` now copies it); GTK decoration layout and
+  warps-slider made consistent. `check-package.py validate_frosted_windows` pins (1)-(3); each of
+  its four rules was broken on purpose and caught.
+  **Harness:** right-clicks and the calendar never opened (fakeinput pressed in the same burst as
+  the move - now move, roundtrip, 250 ms, press); `compare -metric AE` is a weighted sum on IM
+  7.1.2 HDRI (8151 for a 66 000-px menu) - count pixels >1% instead; `plasma-apply-colorscheme`
+  aborts with no display (exit 134) - run it `QT_QPA_PLATFORM=offscreen`, or every look keeps the
+  skel's dark palette; the container needs `dconf` for GSettings; D-Bus-activated daemons outlived
+  each look and held a piped stdout open (cleaned now). **plasmashell 6.8.3 runs the looks' real
+  layout.js** (panel + dock) - the default now; `SEED_APPLETS=1` keeps the old seed, whose dock
+  has no launchers and ignored geometry (why "the dock is missing" in old shots). Every kill in
+  the harness is scoped to its session's XDG_RUNTIME_DIR - bare `pkill kwin_wayland` on a
+  developer's machine would take down their desktop.
 - **Plasma 6.8 / Union (KDE's 2026-2028 styling goal) — WATCH item, added
   2026-09-26.** KDE's stated goal for this cycle is a new design system
   (Ocean) plus a unified theming engine (Union) that Breeze and Oxygen must
@@ -870,6 +899,22 @@ rather than writing in a generic format.
   not. `apcupsd` and `inputattach` are commented out in that `.install`.
 
 - **UPS support moved from apcupsd to NUT (2026-10-10), on evidence about the daemon.** `shani-peripherals` depends on `nut` and keeps `apcupsd` (as an optdepend, since NUT's `apcupsd-ups` driver still reaches that hardware); its commented-out `systemctl enable apcupsd` line is gone. The deciding facts, all verified rather than recalled: **apcupsd's last upstream release is 3.14.14 from 2016/2017** (Arch ships that version, repackaged nine times with the code unmoved), while NUT is at 2.8.5 with its data model published as **IETF RFC 9271**, 170+ manufacturers, serial/USB/SNMP/IPMI, and `nut-scanner` for hardware discovery. For a **graceful-shutdown** daemon shipped as a fleet-wide default, an unmaintained one is a liability rather than a simplification.
+- **The NUT stack was never enabled on any image - MOVED to shani-peripherals (2026-12-04).**
+  shani-settings' install hook ran `install_nut_baseline`, the monitor credential and
+  `systemctl enable nut-*`, but shani-settings goes into an image's *base* stage and `nut`
+  arrives later with `shani-peripherals` (desktop stage). Every image build logged
+  `Failed to enable unit: Unit nut-server.service does not exist` and `error: command failed to
+  execute correctly`, and nothing re-ran it once `nut` was installed. The NUT stage (the three
+  functions + the enables) now lives in `shani-peripherals.install`: that package depends on `nut`,
+  and pacman installs dependencies before running a package's hook. `shani-peripherals` also
+  depends on `shani-settings` now, for the templates in `/usr/share/shani/nut/`, which stay
+  there, as does the manifest path `/data/varlib/shani-settings/nut-baseline.sha256` (existing
+  installs keep recognising their files). **Verified** in a clean Arch container, installed in
+  image order (shani-settings 0.0.5-77, then shani-peripherals 1.0-15): baseline "4 updated",
+  credential generated, `nut-server`/`nut-monitor`/`nut-driver` linked into `nut.target.wants`,
+  one `MONITOR` line, and a re-run as an upgrade still one. The two remaining "command failed"
+  lines there come from Arch's own post-transaction hooks (kernel-module load, udev reload) that
+  need a running systemd - container-only, absent from the image-build chroot.
   **Arch installs NUT with `MODE=none` and every device and user stanza commented out**, so nothing runs until something is configured - the baseline in `shani-settings/etc/nut/` is what makes it runnable at all, which is why `shani-settings`' `_commit` was pinned to it. `MODE=standalone` + `ALLOW_NO_DEVICE=true` is what makes it a sane fleet default: upsd refuses to start with no device sections, which on a fresh install is exactly the case.
   **The monitor credential is generated at install, not shipped.** `upsmon master` permits a forced shutdown of the UPS, so a static fleet-wide password on a loopback upsd would be one credential able to power down every machine's UPS. The hook generates 24 bytes from `/dev/urandom`, writes them `0640`, and inserts the `MONITOR` line between BEGIN/END markers.
   **Verified end to end against real NUT 2.8.5 with no UPS attached:** the daemons start (upsd "listening on 127.0.0.1 port 3493", upsmon "UPS: myups@localhost (primary) ... using power down flag file /etc/killpower"), `upsc` answers "Unknown UPS" because there is genuinely no device, and the hook is idempotent - a second run adds no `MONITOR` line and keeps the same credential, so an upgrade cannot lock upsmon out.

@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-peripherals
 pkgver=1.0
-pkgrel=14
+pkgrel=15
 pkgdesc="peripheral devices and tools for Shani OS"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-peripherals"
@@ -34,10 +34,12 @@ depends=(
 	# release since 3.14.14 (2016/2017) while NUT is at 2.8.5 with its data
 	# model published as IETF RFC 9271, 170+ manufacturers, serial/USB/SNMP/
 	# IPMI, and an `apcupsd-ups` driver that still reaches apcupsd hardware.
-	# shani-settings ships the baseline config and generates the monitor
-	# credential in its install hook. apcupsd stays available as an optdepend
-	# for anyone who wants its single-file model.
+	# This package's install hook lays down the baseline config (templates
+	# from shani-settings) and generates the monitor credential - here and not
+	# in shani-settings, because only here is `nut` guaranteed installed.
 	nut
+	# the NUT baseline templates in /usr/share/shani/nut/
+	shani-settings
 	apcupsd
 	usbmuxd
 	upower
