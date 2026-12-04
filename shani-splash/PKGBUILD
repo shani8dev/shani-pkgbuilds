@@ -2,13 +2,13 @@
 
 pkgname=shani-splash
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 arch=('x86_64' 'aarch64')
 url="https://github.com/shani8dev/$pkgname"
 license=('GPL-3.0-only')
 pkgdesc="ShaniOS boot splash: Plymouth theme, LUKS on-screen keyboard and shutdown splash"
 
-_commit=ff8f1e3117889966f3d6ddae887c1531b9d3cbf3
+_commit=0de7f8b283b82c6061fe90b2a403bfd15d1b09d7
 source=("git+https://github.com/shani8dev/$pkgname.git#commit=$_commit")
 # A git+ source pinned to a commit: makepkg ignores checksums for VCS sources,
 # so the pin is the integrity anchor (check-skip-checksums.sh accepts only this).
