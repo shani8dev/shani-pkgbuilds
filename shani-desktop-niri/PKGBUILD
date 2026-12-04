@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-niri
 pkgver=1.0
-pkgrel=29
+pkgrel=30
 pkgdesc="Shani OS AI desktop: niri + shani-shell (Chronoa Island, sidebar, dock, Lens) with a Quickshell greeter"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-niri"
@@ -71,6 +71,10 @@ depends=(
 	# torrents: qBittorrent - plain Qt 6 (no KDE frameworks), sharing the Qt the
 	# shell already loads; not the Fragments Flatpak (GTK, the GNOME runtime)
 	qbittorrent
+	# the Media Player streams a torrent while it downloads (shani-shell's
+	# bridge/torrent_stream.py, libtorrent's Python bindings) - named here, not
+	# left to arrive through qBittorrent
+	libtorrent-rasterbar
 	# calendars Chronoa reads (eds_calendar), and the screen keyboard's
 	# word prediction
 	evolution-data-server

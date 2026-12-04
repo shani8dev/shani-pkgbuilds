@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=58
+pkgrel=59
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -117,6 +117,9 @@ optdepends=(
     'localsearch: search inside files through the desktop index'
     'kdeconnect: the phone tile (battery, ring, send files and clipboard)'
     'satty: annotate a screenshot from its notification'
+    'aria2: Downloads fetches files (and carries on after a pause)'
+    'yt-dlp: videos and their sound from web pages - Downloads, the Media Player and Live TV'
+    'libtorrent-rasterbar: the Media Player streams a torrent while it downloads'
     'shani-backup: the backup tile (schedule, back up now)'
     'orca: the screen reader (Accessibility tile); every shell control is labelled for it'
     'scrcpy: an Android phone screen in a window (control centre > Phone, launcher)'
@@ -150,7 +153,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=e35f04182d85526afdc65a4ecead8198de016003")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=402cc2fa9866f2275e940141d6afa694ac161309")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 

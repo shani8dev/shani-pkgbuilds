@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-tools-network
 pkgver=1.2
-pkgrel=24
+pkgrel=25
 pkgdesc="Networking tools for Shani OS"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-tools-network"
@@ -10,13 +10,17 @@ depends=(
 	# runs it), wireshark-cli (tshark for skills/dissect_traffic.py) and
 	# caddy/cloudflared (Cassini tabs invoke them) are all really used.
 	# The rest of the trim stands: iftop, bandwhich, traceroute, arpwatch,
-	# aria2, socat, ngrep, gobuster - invoked nowhere in Chronoa, Cassini,
-	# the shell or shani-link. zsync stays (shani-deploy needs it).
+	# socat, ngrep, gobuster - invoked nowhere in Chronoa, Cassini, the shell
+	# or shani-link (aria2 is now the shell's downloader, below). zsync stays
+	# (shani-deploy needs it).
 	rclone
 	wireshark-cli
 	caddy
 	cloudflared
+	# the shell's Downloads (bridge/fetch.py): aria2 fetches files, yt-dlp reads
+	# video pages - for Downloads, the Media Player and Live TV
 	aria2
+	yt-dlp
 	socat
 	# restored with the skills that use them: bandwhich/iftop (network
 	# activity sources), traceroute (trace_route fallback), arpwatch
