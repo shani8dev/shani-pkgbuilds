@@ -165,7 +165,7 @@ SHELL_WORDS = {
 SKIP_DIRS = {"__pycache__", ".git"}
 
 PY_CALL = re.compile(
-    r"""(?:\b(?:run|Popen|check_output|check_call|call|spawn\w*|create_subprocess_exec|execvp?e?|execlp?)\s*\(\s*\[?\s*|shutil\.which\s*\(\s*|\bresolve\s*\(\s*|\bwhich\s*\(\s*|GLib\.find_program_in_path\s*\(\s*)["']([A-Za-z0-9_.+-]+)["']"""
+    r"""(?:(?<!self\.)\b(?:run|Popen|check_output|check_call|call|spawn\w*|create_subprocess_exec|execvp?e?|execlp?)\s*\(\s*\[?\s*|shutil\.which\s*\(\s*|\bresolve\s*\(\s*|\bwhich\s*\(\s*|GLib\.find_program_in_path\s*\(\s*)["']([A-Za-z0-9_.+-]+)["']"""
 )
 PY_ARGV = re.compile(
     r"""(?:argv|cmd|command|args|argv0)\s*=\s*\[\s*["']([A-Za-z0-9_.+-]+)["']"""
@@ -257,27 +257,30 @@ def scan(repo: Path) -> dict:
 
 
 def read_array(text: str, name: str) -> list:
-    """A PKGBUILD array's quoted items: comments skipped, a line-leading ) ends it."""
-    m = re.search(rf"^{name}=\s*\(", text, re.M)
-    if not m:
-        return []
-    out, i = [], m.end()
-    while i < len(text):
-        c = text[i]
-        if c == "#":
-            i = text.find("\n", i) + 1 or len(text)
-        elif c in "'\"":
-            j = text.index(c, i + 1)
-            out.append(text[i + 1 : j])
-            i = j + 1
-        elif c == ")":
-            break
-        elif c.isspace():
-            i += 1
-        else:  # a bare word: depends=(curl jq)
-            m2 = re.compile(r"[^\s)#'\"]+").match(text, i)
-            out.append(m2.group())
-            i = m2.end()
+    """A PKGBUILD array's quoted items: comments skipped, a ) ends it.
+
+    Every occurrence, indented or not: a split PKGBUILD (shani-chronoa's engine,
+    gtk and tui) sets the array inside each package_*() function, and what the
+    package set declares is all of them together."""
+    out = []
+    for m in re.finditer(rf"^[ \t]*{name}=\s*\(", text, re.M):
+        i = m.end()
+        while i < len(text):
+            c = text[i]
+            if c == "#":
+                i = text.find("\n", i) + 1 or len(text)
+            elif c in "'\"":
+                j = text.index(c, i + 1)
+                out.append(text[i + 1 : j])
+                i = j + 1
+            elif c == ")":
+                break
+            elif c.isspace():
+                i += 1
+            else:  # a bare word: depends=(curl jq)
+                m2 = re.compile(r"[^\s)#'\"]+").match(text, i)
+                out.append(m2.group())
+                i = m2.end()
     return out
 
 
@@ -362,7 +365,11 @@ def stage(repo: Path, pkgbuild: Path, tmp: Path) -> Path:
         [
             "bash",
             "-ec",
-            'startdir="$4"; source "$1"; srcdir="$2" pkgdir="$3"; package >/dev/null',
+            # a split PKGBUILD has package_<name>() functions instead of
+            # package(); every one of them goes into the same payload
+            'startdir="$4"; source "$1"; srcdir="$2" pkgdir="$3"; '
+            'if declare -F package >/dev/null; then package >/dev/null; else '
+            'for f in $(declare -F | awk \'$3 ~ /^package_/ {print $3}\'); do "$f" >/dev/null; done; fi',
             "bash",
             str(pkgbuild),
             str(src.parent),
@@ -371,6 +378,10 @@ def stage(repo: Path, pkgbuild: Path, tmp: Path) -> Path:
         ],
         capture_output=True,
         text=True,
+        # the copy leaves .git out; a package() that records the source commit
+        # (`git rev-parse HEAD`) reads the real checkout's
+        env=dict(os.environ, GIT_DIR=str(Path(repo).resolve() / ".git"))
+        if (Path(repo) / ".git").exists() else None,
     )
     if run.returncode:
         raise SystemExit(f"package() of {pkgbuild} failed:\n{run.stderr[-2000:]}")

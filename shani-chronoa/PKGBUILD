@@ -291,6 +291,9 @@ package_shani-chronoa-engine() {
         'make: driver_dev - build a driver from its source'
         'qemu-system-x86: vm - start a virtual machine'
         'yt-dlp: recordings - fetch a talk or video to transcribe'
+        'python-onnxruntime-cpu: remove_background for any object (u2net), not only people'
+        'borg: backup_adapters - read a borg repository'
+        'zint: barcode - make a Code 128 barcode'
         # check-deps: unlisted aplay arecord - ALSA fallbacks of pw-play/pw-record (pipewire-audio, on every image)
         # check-deps: unlisted balooctl6 kcmshell6 systemsettings - Plasma's own tools, used only on the Plasma image
         # check-deps: unlisted fusermount - the FUSE 2 fallback of fusermount3
