@@ -340,6 +340,7 @@ def IGNORE(directory, names):
     """The names above, plus sockets and pipes: a tool's socket in the
     checkout (.codegraph/daemon.sock) made copytree fail the whole check."""
     import stat as _stat
+
     skip = set(_IGNORE_NAMES(directory, names))
     for name in names:
         try:
@@ -368,8 +369,8 @@ def stage(repo: Path, pkgbuild: Path, tmp: Path) -> Path:
             # a split PKGBUILD has package_<name>() functions instead of
             # package(); every one of them goes into the same payload
             'startdir="$4"; source "$1"; srcdir="$2" pkgdir="$3"; '
-            'if declare -F package >/dev/null; then package >/dev/null; else '
-            'for f in $(declare -F | awk \'$3 ~ /^package_/ {print $3}\'); do "$f" >/dev/null; done; fi',
+            "if declare -F package >/dev/null; then package >/dev/null; else "
+            "for f in $(declare -F | awk '$3 ~ /^package_/ {print $3}'); do \"$f\" >/dev/null; done; fi",
             "bash",
             str(pkgbuild),
             str(src.parent),
@@ -381,14 +382,15 @@ def stage(repo: Path, pkgbuild: Path, tmp: Path) -> Path:
         # the copy leaves .git out; a package() that records the source commit
         # (`git rev-parse HEAD`) reads the real checkout's
         env=dict(os.environ, GIT_DIR=str(Path(repo).resolve() / ".git"))
-        if (Path(repo) / ".git").exists() else None,
+        if (Path(repo) / ".git").exists()
+        else None,
     )
     if run.returncode:
         raise SystemExit(f"package() of {pkgbuild} failed:\n{run.stderr[-2000:]}")
     return out
 
 
-UNLISTED = re.compile(r"^\s*#\s*check-deps:\s*unlisted\s+([^-\n]+?)\s+-\s+\S", re.M)
+UNLISTED = re.compile(r"^\s*#\s*check-deps:\s*unlisted\s+(.+?)\s+-\s+\S", re.M)
 
 
 def unlisted(pkgbuild: Path) -> set:
