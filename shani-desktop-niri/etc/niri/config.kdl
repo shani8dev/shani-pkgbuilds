@@ -281,7 +281,7 @@ binds {
     // second action made niri reject the whole file and start on its defaults)
     Mod+Alt+Left   { set-column-width "50%"; }
     Mod+Alt+Right  { set-column-width "50%"; }
-    Mod+Alt+Up     { maximize-column; }
+    Mod+Alt+Up     { maximize-window-to-edges; }
     Mod+Alt+Down   { set-column-width "50%"; }
 
     Mod+Shift+Left  { focus-monitor-left; }
@@ -322,7 +322,7 @@ binds {
     Mod+BracketRight { consume-or-expel-window-right; }
 
     Mod+R { switch-preset-column-width; }
-    Mod+F { maximize-column; }
+    Mod+F { maximize-window-to-edges; }
     Mod+Shift+F { fullscreen-window; }
     Mod+C { center-column; }
     Mod+Shift+V hotkey-overlay-title="Float or tile the window" { toggle-window-floating; }
