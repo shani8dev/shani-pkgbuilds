@@ -312,6 +312,7 @@ virsh	libvirt
 vnstat	vnstat
 volume	
 vulkaninfo	vulkan-tools
+wayvnc	wayvnc
 wc	coreutils
 webp	
 wget	wget

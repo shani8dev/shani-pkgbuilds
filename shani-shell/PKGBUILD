@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=69
+pkgrel=70
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -141,6 +141,7 @@ optdepends=(
     'age: clipboard history encrypted at rest (age-encryption.org); without it the history is kept in the session keyring'
     'freerdp: Remote Hosts - the desktop of another computer over RDP (sdl-freerdp3)'
     'tigervnc: Remote Hosts - the desktop of another computer over VNC (vncviewer)'
+    'wayvnc: Settings > Sharing - share this screen with another computer over VNC'
     # Studio's syntax check uses qmllint from qt6-declarative (/usr/lib/qt6/bin),
     # which Quickshell already depends on
     'pdftk: encrypt/sign PDFs in the Document Signer'
@@ -159,7 +160,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=dd4171db9c8473895948e784ab802842da2c4854")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=117111772e3347857b48c04885009b6f7beaad88")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 
@@ -169,6 +170,9 @@ package() {
     # `qs -c shani` searches every XDG config dir, so /etc/xdg is the system
     # copy and ~/.config/quickshell/shani still overrides it per user.
     install -d "$pkgdir/etc/xdg/quickshell"
+    # administrator policy drop-ins (docs/POLICY.md): the shell watches this
+    # folder, and a folder that does not exist cannot be watched
+    install -dm755 "$pkgdir/etc/shani-shell/policy.d"
     cp -r shani "$pkgdir/etc/xdg/quickshell/shani"
     # the greetd greeter is a second config (`qs -c shani-greeter`); its Common/
     # is a symlink to the shell's in the repo, copied in here so the greeter

@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-niri
 pkgver=1.0
-pkgrel=31
+pkgrel=32
 pkgdesc="Shani OS AI desktop: niri + shani-shell (Chronoa Island, sidebar, dock, Lens) with a Quickshell greeter"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-niri"
@@ -80,6 +80,10 @@ depends=(
 	# Remote Hosts connects to another computer's desktop over RDP with
 	# freerdp's SDL viewer (about 10 MB; VNC's viewer stays optional)
 	freerdp
+	# Settings > Sharing > Share this screen: another computer sees and
+	# controls this one over VNC (off until switched on, a password always;
+	# about 1 MB)
+	wayvnc
 	evolution-data-server
 	hunspell-en_us
 	# the Indian languages' dictionaries (ours, in [shani]; about 20 MB for all
