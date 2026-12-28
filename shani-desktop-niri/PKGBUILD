@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-niri
 pkgver=1.0
-pkgrel=30
+pkgrel=31
 pkgdesc="Shani OS AI desktop: niri + shani-shell (Chronoa Island, sidebar, dock, Lens) with a Quickshell greeter"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-niri"
@@ -77,8 +77,22 @@ depends=(
 	libtorrent-rasterbar
 	# calendars Chronoa reads (eds_calendar), and the screen keyboard's
 	# word prediction
+	# Remote Hosts connects to another computer's desktop over RDP with
+	# freerdp's SDL viewer (about 10 MB; VNC's viewer stays optional)
+	freerdp
 	evolution-data-server
 	hunspell-en_us
+	# the Indian languages' dictionaries (ours, in [shani]; about 20 MB for all
+	# eight): spelling and the screen keyboard's prediction in Hindi, Bengali,
+	# Gujarati, Marathi, Nepali, Sinhala, Tamil and Telugu out of the box
+	hunspell-bn_bd
+	hunspell-gu_in
+	hunspell-hi_in
+	hunspell-mr_in
+	hunspell-ne_np
+	hunspell-si_lk
+	hunspell-ta_in
+	hunspell-te_in
 	# --- the shell's tiles and Lens; optional in shani-shell, standard here ---
 	# user pictures the login screen can read (Settings > Your account sets them)
 	accountsservice

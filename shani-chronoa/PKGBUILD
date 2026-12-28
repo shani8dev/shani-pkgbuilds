@@ -8,7 +8,7 @@ pkgname=(
     shani-chronoa-tui
 )
 pkgver=0.1.0
-pkgrel=85
+pkgrel=86
 pkgdesc="Chronoa - the Shanios voice and text assistant (local-first)"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-chronoa"
@@ -136,6 +136,17 @@ package_shani-chronoa-engine() {
         # skills report "engine unavailable" instead of crashing (source
         # docs/PACKAGING-NOTES.md).
         'chrono-services: the phone, watch, Bluetooth, landline, FM, NFC and IR engines'
+        # One Piper voice per language, about 60 MB each, so optional: each
+        # installs into /usr/share/piper/voices, which voices.SYSTEM_VOICE_DIR reads.
+        'shani-piper-voice-hi: Chronoa speaks Hindi'
+        'shani-piper-voice-bn: Chronoa speaks Bengali'
+        'shani-piper-voice-mr: Chronoa speaks Marathi'
+        'shani-piper-voice-ml: Chronoa speaks Malayalam'
+        'shani-piper-voice-te: Chronoa speaks Telugu'
+        'shani-piper-voice-ne: Chronoa speaks Nepali'
+        'shani-piper-voice-ur: Chronoa speaks Urdu'
+        # sherpa.binary() looks for this system copy first (Kokoro voices)
+        'shani-sherpa-onnx: the Kokoro voices, through the sherpa-onnx runtime'
         # The learning engine (learning.py) is standard library only by design -
         # "polars is optional and used for nothing but reading the log faster",
         # in its own words. Declared so that what it can use is visible; the

@@ -371,4 +371,5 @@ dig	bind
 iw	iw
 whois	whois
 borg	borg
+setsid	util-linux
 zint	zint

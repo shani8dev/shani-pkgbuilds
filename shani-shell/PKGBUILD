@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=68
+pkgrel=69
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -78,7 +78,8 @@ optdepends=(
     'ffmpeg: the call record tile (mic and speakers into one file)'
     'speech-dispatcher: read aloud (select to speak); espeak-ng is used without it'
     'espeak-ng: read aloud when speech-dispatcher is not installed'
-    'gnome-network-displays: the cast tile, if the Flatpak org.gnome.NetworkDisplays is not installed'
+    # the cast tile runs gnome-network-displays when it is installed, else the
+    # Flatpak org.gnome.NetworkDisplays: Arch does not package it, so not listed
     'rygel: share your Videos, Music and Pictures with TVs (Settings › Sharing)'
     'wlsunset: the night light tile'
     'iio-sensor-proxy: the auto-rotate tile (only shown with an accelerometer)'
@@ -138,7 +139,10 @@ optdepends=(
     'zenity: the snippet and compress tiles ask with a dialog'
     'smbclient: Settings > Sharing lists the folders shared on the network (net usershare)'
     'age: clipboard history encrypted at rest (age-encryption.org); without it the history is kept in the session keyring'
-    'qt6-declarative-tools: qmllint syntax check in Studio'
+    'freerdp: Remote Hosts - the desktop of another computer over RDP (sdl-freerdp3)'
+    'tigervnc: Remote Hosts - the desktop of another computer over VNC (vncviewer)'
+    # Studio's syntax check uses qmllint from qt6-declarative (/usr/lib/qt6/bin),
+    # which Quickshell already depends on
     'pdftk: encrypt/sign PDFs in the Document Signer'
     'fuse3: mounting encrypted folders and cloud drives in Files (fusermount3)'
     'gjs: GNOME integration in the phone service'

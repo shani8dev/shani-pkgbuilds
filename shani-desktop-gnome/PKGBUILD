@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-gnome
 pkgver=1.2
-pkgrel=30
+pkgrel=31
 pkgdesc="GNOME desktop environment for Shani OS"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-gnome"
@@ -77,6 +77,15 @@ depends=(
 	papirus-icon-theme
 	gnome-themes-extra
 	hunspell-en_us
+	# the Indian languages' dictionaries (ours, in [shani]; about 20 MB for all eight)
+	hunspell-bn_bd
+	hunspell-gu_in
+	hunspell-hi_in
+	hunspell-mr_in
+	hunspell-ne_np
+	hunspell-si_lk
+	hunspell-ta_in
+	hunspell-te_in
     tesseract-data-eng
 )
 install="$pkgname.install"

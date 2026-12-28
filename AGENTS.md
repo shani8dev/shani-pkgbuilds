@@ -131,7 +131,19 @@ pre-commit run check-skip-checksums --all-files
 # runner inside the container, where the run_in_container.sh symlink target
 # (../shani-install-media/) doesn't exist.)
 ./make_pkg.sh <package-name>
+
+# A depends/optdepends change, or any meta-package change: every name must
+# exist in core/extra/multilib/[shani] or here, and every image profile and
+# live ISO list must still resolve with pacman (conflicts included)
+docker run --rm -v "$PWD:/w/shani-pkgbuilds:ro" \
+    -v "$PWD/../shani-install-media:/w/shani-install-media:ro" \
+    shrinivasvkumbhar/shani-builder:latest python3 /w/shani-pkgbuilds/tools/check-meta.py
 ```
+
+`check-meta` resolves the image lists against the **published** [shani]
+repository, which is what an image build installs from. A dependency added
+here is checked for existence at once. Its effect on an image's resolution
+shows only after the package is published.
 
 ### Container runs should mount the pacman cache
 
