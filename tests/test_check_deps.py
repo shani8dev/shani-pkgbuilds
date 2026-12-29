@@ -6,7 +6,9 @@ wrong while it was being written, against the real repos:
 - a `case` pattern (`gsm|bluetooth)`) read as the program `bluetooth`;
 - `set --` in a script, and a script joined from 'a' + 'b' or spread over
   lines, hid the programs after it (mutool went unseen);
-- a program the map has never seen must fail, not pass quietly.
+- a program the map has never seen must fail, not pass quietly;
+- a Python module nothing declares (scroll-capture.py's PIL) went unseen,
+  since only programs were checked.
 
     python3 -m pytest tests/test_check_deps.py
 """
@@ -121,3 +123,51 @@ def test_a_scripts_own_functions_are_not_programs():
     words = cd.shell_words('seed_kwin() {\n  kwriteconfig6 x\n}\nseed_kwin a b\nfunction other { :; }\nother\nreal_tool --x\n')
     assert "seed_kwin" not in words and "other" not in words
     assert "kwriteconfig6" in words and "real_tool" in words
+
+
+# ---- Python modules ------------------------------------------------------------
+
+
+def test_an_undeclared_module_fails(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": "from PIL import Image\n"})
+    rc, out = run(capsys, repo, pb)
+    assert rc == 1 and "UNDECLARED module PIL: from python-pillow" in out
+
+
+def test_a_declared_module_passes(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": "import gi\nimport json, os.path\n"},
+                       depends="'python-gobject'")
+    assert run(capsys, repo, pb) == (0, "")
+
+
+def test_a_guarded_import_is_optional(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": """\
+        try:
+            import libtorrent
+        except ImportError:
+            libtorrent = None
+        def f():
+            try:
+                from PIL import Image
+            except (ValueError, ModuleNotFoundError):
+                pass
+        """})
+    assert run(capsys, repo, pb) == (0, "")
+
+
+def test_the_packages_own_modules_are_not_dependencies(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": "import helper\nimport pkg.sub\n",
+                                  "helper.py": "", "pkg/__init__.py": "", "pkg/sub.py": ""})
+    assert run(capsys, repo, pb) == (0, "")
+
+
+def test_a_module_the_map_does_not_know_fails(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": "import frobnitz\n"})
+    rc, out = run(capsys, repo, pb)
+    assert rc == 1 and "MODULE NOT IN MAP frobnitz" in out
+
+
+def test_unlisted_with_a_reason_covers_a_module(tmp_path, pmap, capsys):
+    repo, pb = package(tmp_path, {"a.py": "import cv2\n"},
+                       extra="# check-deps: unlisted cv2 - fetched on demand")
+    assert run(capsys, repo, pb) == (0, "")

@@ -22,12 +22,23 @@ for X11 - with a comment in the PKGBUILD that gives the reason:
 for trimming, not a failure, since a dependency can be a library, a font, a
 daemon, or a program started by name from a setting.
 
+Python modules are checked the same way: every module the shipped Python
+imports that is not the standard library or shipped by the package itself
+must come from a declared package (MODULES below). An import inside
+`try: ... except ImportError` is optional - the code says what is missing -
+and is not required; nor is one named on a `# check-deps: unlisted` line
+(fetched on demand, or behind a check that says what is missing).
+(scroll-capture.py imported PIL, which nothing
+declared: every program it ran was declared, so this check never saw it.)
+
 The map holds only the programs the projects use, so the check runs anywhere,
 without pacman. A program the map does not know is reported too ("not in the
 map"): run --refresh in an Arch container to add it.
 """
 
 from __future__ import annotations
+
+import ast
 
 import argparse
 import os
@@ -256,6 +267,83 @@ def scan(repo: Path) -> dict:
     return found
 
 
+# Python module -> the Arch package that provides it. A module the shipped code
+# needs that is not here is reported ("MODULE NOT IN MAP"): add it.
+MODULES = {
+    "gi": "python-gobject",
+    "dbus": "python-dbus",
+    "fitz": "python-pymupdf",
+    "pymupdf": "python-pymupdf",
+    "PIL": "python-pillow",
+    "libtorrent": "libtorrent-rasterbar",
+    "phone": "chrono-services",
+    "shani_chronoa": "shani-chronoa",
+    "jyotish": "jyotish-engine",
+    "cairo": "python-cairo",
+    "numpy": "python-numpy",
+    "requests": "python-requests",
+    "httpx": "python-httpx",
+    "yaml": "python-yaml",
+}
+
+
+def _optional(node, parents) -> bool:
+    """Inside a try whose handlers take ImportError (or wider)."""
+    child = node
+    for p in parents:
+        if isinstance(p, ast.Try) and child in p.body:
+            for h in p.handlers:
+                names = [h.type] if not isinstance(h.type, ast.Tuple) else list(h.type.elts)
+                if h.type is None or any(
+                    isinstance(n, ast.Name) and n.id in ("ImportError", "ModuleNotFoundError", "Exception", "BaseException")
+                    for n in names
+                ):
+                    return True
+        child = p
+    return False
+
+
+def scan_modules(root: Path) -> dict:
+    """{module: set of files}: what the shipped Python needs, beyond the
+    standard library, its own modules and optional (guarded) imports."""
+    files = [
+        f for f in root.rglob("*")
+        if f.is_file() and not any(p in SKIP_DIRS for p in f.parts)
+        and (f.suffix == ".py" or f.read_bytes()[:80].split(b"\n", 1)[0].find(b"python") >= 0)
+    ]
+    own = {f.stem.replace("-", "_") for f in files} | {
+        d.name for d in root.rglob("*") if d.is_dir() and (d / "__init__.py").exists()
+    }
+    std = set(sys.stdlib_module_names) | {"__future__"}
+    found: dict = {}
+    for f in files:
+        try:
+            tree = ast.parse(f.read_text(errors="replace"))
+        except (SyntaxError, ValueError):
+            continue
+        parents: dict = {}
+        for p in ast.walk(tree):
+            for c in ast.iter_child_nodes(p):
+                parents[c] = p
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                mods = [node.module.split(".")[0]]
+            else:
+                continue
+            chain, n = [], node
+            while n in parents:
+                n = parents[n]
+                chain.append(n)
+            if _optional(node, chain):
+                continue
+            for m in mods:
+                if m not in std and m not in own:
+                    found.setdefault(m, set()).add(str(f.relative_to(root)))
+    return found
+
+
 def read_array(text: str, name: str) -> list:
     """A PKGBUILD array's quoted items: comments skipped, a ) ends it.
 
@@ -450,6 +538,7 @@ def check(repo: Path, pkgbuild: Path, report: bool, staged: bool = True) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         root = stage(repo, pkgbuild, Path(tmp)) if staged else repo
         used = scan(root)
+        modules = scan_modules(root)
         shipped = {p.name for p in root.rglob("*") if p.is_file()}
     pmap = load_map()
     have = declared(pkgbuild) | BASE | {pkgbuild.parent.name}
@@ -480,6 +569,18 @@ def check(repo: Path, pkgbuild: Path, report: bool, staged: bool = True) -> int:
         print(
             f"NOT IN MAP {prog}: run by {', '.join(sorted(files)[:3])} (tools/check-deps.py --refresh)"
         )
+    bad_modules = 0
+    for mod, files in sorted(modules.items()):
+        if mod in skip:  # `# check-deps: unlisted MODULE - why` covers modules too
+            continue
+        pkg = MODULES.get(mod)
+        where = ", ".join(sorted(files)[:3])
+        if pkg is None:
+            print(f"MODULE NOT IN MAP {mod}: imported by {where} (add it to MODULES in tools/check-deps.py)")
+            bad_modules += 1
+        elif pkg not in have:
+            print(f"UNDECLARED module {mod}: from {pkg}, imported by {where}")
+            bad_modules += 1
     if report:
         provided = {pkg for prog in used for pkg in pmap.get(prog, ())}
         direct = {
@@ -490,7 +591,7 @@ def check(repo: Path, pkgbuild: Path, report: bool, staged: bool = True) -> int:
         for d in sorted(direct - provided - BASE):
             if d in binpkgs:
                 print(f"UNUSED? {d}: a depends whose programs nothing here runs")
-    return 1 if missing or unknown else 0
+    return 1 if missing or unknown or bad_modules else 0
 
 
 def main(argv=None) -> int:

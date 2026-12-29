@@ -308,6 +308,8 @@ package_shani-chronoa-engine() {
         # check-deps: unlisted aplay arecord - ALSA fallbacks of pw-play/pw-record (pipewire-audio, on every image)
         # check-deps: unlisted balooctl6 kcmshell6 systemsettings - Plasma's own tools, used only on the Plasma image
         # check-deps: unlisted fusermount - the FUSE 2 fallback of fusermount3
+        # check-deps: unlisted cv2 numpy - OpenCV and numpy are fetched on demand into the user's own folder (opencv/runtime.py); a page scan says what is missing
+        # check-deps: unlisted sklearn kittenml - optional engines behind checks that say what is missing (model_zoo falls back to its built-in model; voice cloning reports clone_problem())
         # check-deps: unlisted ufw - read when a machine uses ufw; Shanios ships firewalld
         # check-deps: unlisted wmctrl xclip xdotool xinput xprop xsel xset xwd xwininfo - X11 fallbacks of the Wayland paths
     )
