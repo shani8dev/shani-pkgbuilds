@@ -3,7 +3,7 @@
 
 pkgname=shani-shell
 pkgver=0.1.0
-pkgrel=74
+pkgrel=75
 pkgdesc="Shani shell - the AI desktop shell: bar, Chronoa Island, sidebar, dock, launcher, Lens, lock screen, polkit agent, greetd greeter and first-boot setup"
 arch=('any')
 url="https://github.com/shani8dev/shani-shell"
@@ -144,7 +144,6 @@ optdepends=(
     'wayvnc: Settings > Sharing - share this screen with another computer over VNC'
     # Studio's syntax check uses qmllint from qt6-declarative (/usr/lib/qt6/bin),
     # which Quickshell already depends on
-    'pdftk: encrypt/sign PDFs in the Document Signer'
     'fuse3: mounting encrypted folders and cloud drives in Files (fusermount3)'
     'gjs: GNOME integration in the phone service'
     'v4l-utils: the infrared remote (ir-ctl)'
@@ -160,7 +159,7 @@ optdepends=(
 )
 makedepends=('git')
 install=$pkgname.install
-source=("git+https://github.com/shani8dev/shani-shell.git#commit=ba5f531433e637056da9eec7d659a298a73dbc38")
+source=("git+https://github.com/shani8dev/shani-shell.git#commit=c43cc8a373fbd1d479c7d30c7489b47301eb5553")
 # git+ pinned to a commit: the pin is the integrity anchor for a VCS source.
 sha256sums=('SKIP')
 
