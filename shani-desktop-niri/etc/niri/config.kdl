@@ -177,7 +177,8 @@ window-rule {
 }
 
 binds {
-    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Shift+Slash hotkey-overlay-title="Keyboard shortcuts" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "shortcuts"; }
+    Mod+G hotkey-overlay-title="Game overlay" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "gameOverlay"; }
 
     Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "toggleLauncher"; }
     Mod+E hotkey-overlay-title="Files" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "filesHome"; }
