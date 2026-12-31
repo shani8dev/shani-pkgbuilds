@@ -257,7 +257,14 @@ binds {
     XF86Explorer       { spawn "xdg-open" "."; }
 
     Mod+O repeat=false { toggle-overview; }
+    // Super tapped on its own, when it is let go and nothing else was pressed with
+    // it: the launcher, the overview or nothing (Settings > Keyboard shortcuts)
+    Mod hotkey-overlay-title="Launcher (tap)" { release { spawn "qs" "-c" "shani" "ipc" "call" "shani" "superTap"; }; }
     Mod+Q repeat=false { close-window; }
+    Alt+F4 repeat=false { close-window; }
+    // the keyboard round the bar, the dock and the windows
+    Ctrl+Alt+Tab hotkey-overlay-title="Keyboard to the next panel" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "nextPanel"; }
+    Ctrl+Alt+Shift+Tab { spawn "qs" "-c" "shani" "ipc" "call" "shani" "previousPanel"; }
 
     Mod+Left  { focus-column-left; }
     Mod+Down  { focus-window-down; }
@@ -307,6 +314,9 @@ binds {
     Mod+Page_Up        { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    // a workspace of its own, made just below or above this one
+    Mod+Ctrl+Shift+Page_Down { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+Page_Up   { move-column-to-new-workspace-above; }
 
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }

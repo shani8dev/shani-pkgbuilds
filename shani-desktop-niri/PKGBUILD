@@ -1,14 +1,16 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-desktop-niri
 pkgver=1.0
-pkgrel=34
+pkgrel=35
 pkgdesc="Shani OS AI desktop: niri + shani-shell (Chronoa Island, sidebar, dock, Lens) with a Quickshell greeter"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-desktop-niri"
 license=('GPL-3.0-only')
 depends=(
 	# --- compositor + shell ---
-	niri
+	# 26.12: Super on its own (release binds), one window's picture (dock, Alt+Tab),
+	# typing in the overview, refresh rate varied in full screen only
+	'niri>=26.12'
 	# bar, launcher, notifications, Chronoa panel and the greetd greeter;
 	# niri.service's drop-in starts it (usr/lib/systemd/user/niri.service.d)
 	shani-shell
