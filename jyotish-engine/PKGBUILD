@@ -1,14 +1,14 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 
 pkgname=jyotish-engine
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 arch=('any')
 url="https://github.com/shani8dev/$pkgname"
 license=('GPL-3.0-only')
 pkgdesc="Vedic astrology engine: positions, kundali, panchang, dashas, yogas and forecasts as JSON tools"
 
-_commit=5bd9707a83ca4ee9ec7d7a60af249e4c39bf7b45
+_commit=d7666cf343b4d6a45c98ffb8fad0001b8aa5daa8
 source=("git+https://github.com/shani8dev/$pkgname.git#commit=$_commit")
 # A git+ source pinned to a commit: makepkg ignores checksums for VCS sources,
 # so the pin is the integrity anchor (check-skip-checksums.sh accepts only this).
