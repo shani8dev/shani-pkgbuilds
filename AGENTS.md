@@ -38,7 +38,7 @@ here — this repo holds PKGBUILD sources only.
 
 ## What this repo is
 
-Custom and patched PKGBUILDs for Shanios — every build runs inside the
+Custom and patched PKGBUILDs for Shani OS — every build runs inside the
 reproducible `shani-builder` Docker container so the host is never
 polluted with build dependencies. This is also where a package's `.install`
 usually enables the service it ships, so a "missing service" bug reported
@@ -56,7 +56,7 @@ If you haven't seen it work (or fail) for real, it isn't verified.
 ## Test harness: shani-testbed (use it - and improve it, never invent around it)
 
 The ecosystem's real test harness is the sibling repo **`../shani-testbed`**
-(read its `README.md` and `AGENTS.md`). It installs a real ShaniOS image with
+(read its `README.md` and `AGENTS.md`). It installs a real Shani OS image with
 the real installer, boots its slots (`systemd-nspawn`, and UEFI + TPM VMs),
 runs real deploys and rollbacks, drives GUI apps through their accessibility
 tree, and checks web pages in a real headless browser. Every command runs from
@@ -940,7 +940,7 @@ rather than writing in a generic format.
   `shani-install-media`, `os-installer-config` and this repo, excluding
   caches), and neither `shani-settings` nor `os-installer-config` ships an
   `/etc/pam.d` at all. Net effect: **no password strength policy is enforced
-  on a Shanios install** — the library is installed and inert. Either wire
+  on a Shani OS install** — the library is installed and inert. Either wire
   `pam_pwquality.so` into the `password` stack (note that a missing module
   fails silently rather than erroring, so it needs a deliberate test) or drop
   the dependency; do not leave it looking enforced. **Its control-flag
@@ -970,7 +970,7 @@ rather than writing in a generic format.
   packages. `gdm` ships `/etc/pam.d/gdm-fingerprint` (works at the GNOME
   login screen) and `kscreenlocker` ships `/usr/lib/pam.d/kde-fingerprint`
   (KDE lock screen, and only once `Authenticators/Fingerprint` is enabled in
-  `kscreenlockerrc` — it is off by default). **Shanios Plasma does not use
+  `kscreenlockerrc` — it is off by default). **Shani OS Plasma does not use
   SDDM**: it ships `plasma-login-manager` and logs in via `/usr/bin/plasmalogin`
   (`shani-desktop-plasma` depends on it; `os-installer-config`'s
   `configure.sh` adds a `plasmalogin` autologin branch ahead of the sddm one

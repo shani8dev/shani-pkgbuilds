@@ -1,6 +1,6 @@
-# Shanios – Custom Package Repository
+# Shani OS – Custom Package Repository
 
-This repository contains custom and patched PKGBUILDs used to build packages for [Shanios](https://github.com/shani8dev), an Arch-based Linux distribution.
+This repository contains custom and patched PKGBUILDs used to build packages for [Shani OS](https://github.com/shani8dev), an Arch-based Linux distribution.
 
 All builds run inside a reproducible container (`shrinivasvkumbhar/shani-builder`, Docker or Podman — `run_in_container.sh` auto-detects the runtime) so your host system is never polluted with build dependencies.
 
