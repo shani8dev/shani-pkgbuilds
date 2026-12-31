@@ -147,7 +147,7 @@ optdepends=(
     'fuse3: mounting encrypted folders and cloud drives in Files (fusermount3)'
     'gjs: GNOME integration in the phone service'
     'v4l-utils: the infrared remote (ir-ctl)'
-    'pciutils: graphics card names in Settings > About (lspci)'
+    'pciutils: the hardware list and graphics card names in Settings (lspci)'
     'ollama: local models for the assistant'
     'libpulse: volume and recording controls (pactl)'
     'qrencode: QR codes in the share panel and Settings'

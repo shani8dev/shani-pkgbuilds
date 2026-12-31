@@ -240,7 +240,9 @@ binds {
     XF86KbdLightOnOff     allow-when-locked=true { spawn "qs" "-c" "shani" "ipc" "call" "shani" "kbdBacklightToggle"; }
     XF86TouchpadToggle { spawn "qs" "-c" "shani" "ipc" "call" "shani" "touchpad"; }
     XF86RFKill         { spawn "qs" "-c" "shani" "ipc" "call" "shani" "airplane"; }
-    XF86Display        { spawn "qs" "-c" "shani" "ipc" "call" "shani" "settingsCategory" "displays"; }
+    // extend, mirror or one screen only (press again for the next)
+    Mod+P hotkey-overlay-title="Switch screens" { spawn "qs" "-c" "shani" "ipc" "call" "shani" "displaySwitch"; }
+    XF86Display        { spawn "qs" "-c" "shani" "ipc" "call" "shani" "displaySwitch"; }
     XF86Tools          { spawn "qs" "-c" "shani" "ipc" "call" "shani" "settings"; }
     XF86Calculator     { spawn "qs" "-c" "shani" "ipc" "call" "shani" "launcher" "="; }
     XF86Search         { spawn "qs" "-c" "shani" "ipc" "call" "shani" "toggleLauncher"; }
