@@ -8,8 +8,8 @@ pkgname=(
     shani-chronoa-tui
 )
 pkgver=0.1.0
-pkgrel=86
-pkgdesc="Chronoa - the Shanios voice and text assistant (local-first)"
+pkgrel=87
+pkgdesc="Chronoa - the Shani OS voice and text assistant (local-first)"
 arch=('any')
 url="https://github.com/shani8dev/shani-pkgbuilds/tree/main/shani-chronoa"
 license=('GPL-3.0-only')
@@ -17,7 +17,7 @@ makedepends=('git')
 # The GTK split landed after 6020542: the engine, the GTK tree and the
 # terminal client now ship as three packages. Pin master so all three are
 # built from the same tree; a git+ source is its own integrity anchor.
-source=("git+https://github.com/shani8dev/shani-chronoa.git#commit=7c9ab6d310c5a3620fffcb2ba9116bfb93ac1999")
+source=("git+https://github.com/shani8dev/shani-chronoa.git#commit=b747988ad667c1d45e47e1463b38412b00b79145")
 sha256sums=('SKIP')
 
 # Three package() functions below; per-package arrays are set inside each one
