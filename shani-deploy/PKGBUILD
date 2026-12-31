@@ -1,7 +1,7 @@
 # Maintainer: Shrinivas Vishnu Kumbhar <shrinivas.v.kumbhar@gmail.com>
 pkgname=shani-deploy
 pkgver=0.0.1
-pkgrel=114
+pkgrel=115
 # NOT a5867ac, which is the config-validation commit. At a5867ac the bundled
 # scripts/shani-deploy.sh.sha256 is STALE: it records fbc1614f... while
 # shani-deploy.sh itself hashes to 202695f8..., because re-signing runs in CI
@@ -26,11 +26,11 @@ pkgrel=114
 # follow-up commit "chore: update shani-deploy.sh checksum and signature".
 # A mid-cycle pin would ship a package whose bundled .sha256 describes the
 # *previous* script - wrong metadata, not a failed check. The pin below
-# carries the re-sign follow-up itself (3447628, for the 5 s boot menu in
-# 5bd1671), so script and .sha256/.asc always describe the
-# same script bytes: .sha256 records 2024ab8d..., which is what
+# is past the re-sign follow-up (7c738c3, for the extraction fix in
+# a429de0) with no script change since, so script and .sha256/.asc describe
+# the same script bytes: .sha256 records 888e4485..., which is what
 # shani-deploy.sh hashes to at that commit.
-_commit='34476289863ce6e136565aee060dedf638aa4cf0'
+_commit='d218ce7ff4e3cf515fbd3c356999d9dbdb903b47'
 pkgdesc="Safe transactional deployment system for Shani OS"
 url="https://github.com/shani8dev/shani-deploy"
 arch=('any')
